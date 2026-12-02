@@ -23,7 +23,8 @@ Address unresolved PR review comments systematically: verify first, fix if valid
    b. Verify: is the comment still valid?
    c. If INVALID → reply explaining why, no code change, then resolve thread
    d. If VALID   → fix code, commit (one commit per comment), reply with commit SHA, then resolve thread
-3. After all threads are done → ask user whether to push
+3. Before pushing, check the PR title and body against this round's fixes — update via gh pr edit if stale (always the full body)
+4. After all threads are done → ask user whether to push
 ```
 
 ## Step 1 – Fetch Unresolved Threads
@@ -120,6 +121,16 @@ mutation {
 ```
 
 **Order matters:** reply first, then resolve. Resolving without a reply leaves reviewers with no context.
+
+## Keep the PR Description in Sync
+
+The title and body must describe the branch as it is **now**, not as it was when the PR was opened. After every round of fixes, check both against what changed: added/removed/renamed behavior the body describes, checkboxes this round completed (tick them), scope drift in the title. Edit only what is stale — never rewrite an accurate description:
+
+```bash
+gh pr edit PR_NUMBER --repo OWNER/REPO --title "..." --body "<FULL updated body>"
+```
+
+The body is replaced wholesale — always send the full body, never a delta. On classic-Projects repos where `gh pr edit` fails, use `gh api -X PATCH repos/OWNER/REPO/pulls/PR_NUMBER -f title=... -f body=...` instead.
 
 ## Step 6 – Ask Before Pushing
 
